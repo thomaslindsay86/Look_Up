@@ -11,8 +11,8 @@ LONGITUDE = 114.1694
 TZ_OFFSET_HOURS = 8
 TZ_LABEL = "HKT"
 
-# Display selection (reuses shared_ui_lib display drivers and profiles)
-# Supported built-in driver keys: "epd_ssd16xx", "oled_ssd1306", "tk_preview", "pillow", "mock_epd"
+# Display selection (reuses shared_pi_core display drivers and profiles)
+# Supported built-in driver keys: "epd_ssd16xx", "pi_epd_ssd16xx", "oled_ssd1306", "tk_preview", "pillow", "mock_epd"
 # Supported built-in e-Paper profiles: "4in2", "4in26", "3in7", "3in7-land", "2in9", "2in9-land"
 DISPLAY_DRIVER = "epd_ssd16xx"
 DISPLAY_PROFILE = "4in2"

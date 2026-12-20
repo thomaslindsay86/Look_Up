@@ -3,7 +3,7 @@
 Pure Python (runs unchanged on CPython and MicroPython).
 """
 
-from shared_ui_lib.core.formatting import format_hhmm
+from shared_pi_core.runtime.formatting import format_hhmm
 
 from look_up.astro.coords import azimuth_to_compass, equatorial_to_horizontal
 from look_up.astro.moon import moon_phase_info

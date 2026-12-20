@@ -2,13 +2,13 @@
 
 import unittest
 
-from shared_ui_lib.drivers.bus import MockSpiBus
-from shared_ui_lib.drivers.profiles import list_display_profiles, register_display_profile
+from shared_pi_core.boards.bus import MockSpiBus
+from shared_pi_core.displays.factory import create_display
+from shared_pi_core.displays.profiles import list_display_profiles, register_display_profile
+from shared_pi_core.runtime.clock import FixedClock
 
 from look_up.app import AstroApp
 from look_up.astro.sky import build_sky_report
-from look_up.clock import FixedClock
-from look_up.display_factory import create_display
 from look_up.ui.dashboard import render_sky_dashboard
 
 HK_LAT = 22.3193

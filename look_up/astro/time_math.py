@@ -5,6 +5,8 @@ Never stores a full Julian Date (~2.46e6) in a floating-point number so
 RP2350 MicroPython 32-bit floats retain sub-arcminute precision.
 """
 
+from shared_pi_core.runtime.clock import shift_datetime
+
 _J2000_JDN = 2451545
 
 
@@ -31,17 +33,6 @@ def jdn_to_ymd(jdn):
     month = m + 3 - 12 * (m // 10)
     year = 100 * b + d - 4800 + (m // 10)
     return (year, month, day)
-
-
-def shift_datetime(year, month, day, hour, minute, second, delta_seconds):
-    """Shift a (Y, M, D, h, m, s) tuple by delta_seconds using exact integer math."""
-    total_sec = int(hour) * 3600 + int(minute) * 60 + int(second) + int(delta_seconds)
-    day_delta, sec_of_day = divmod(total_sec, 86400)
-    jdn = ymd_to_jdn(year, month, day) + day_delta
-    ny, nm, nd = jdn_to_ymd(jdn)
-    nh, rem = divmod(sec_of_day, 3600)
-    nmin, nsec = divmod(rem, 60)
-    return (ny, nm, nd, nh, nmin, nsec)
 
 
 def days_since_j2000_split(year, month, day, hour=0, minute=0, second=0):

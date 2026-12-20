@@ -2,9 +2,9 @@
 
 import math
 
-from shared_ui_lib.assets.font_5x7 import FONT_5X7
-from shared_ui_lib.core.layout import truncate_text, wrap_text
-from shared_ui_lib.core.palette import BG, FG
+from shared_pi_core.assets.font_5x7 import FONT_5X7
+from shared_pi_core.ui.layout import truncate_text, wrap_text
+from shared_pi_core.ui.palette import BG, FG
 
 
 def draw_moon_disc(display, cx, cy, radius, elong_deg):

@@ -1,15 +1,15 @@
-"""Windows / desktop preview CLI for Look_Up using shared_ui_lib."""
+"""Windows / desktop preview CLI for Look_Up using shared_pi_core."""
 
 import argparse
 from pathlib import Path
 
-from shared_ui_lib.core.formatting import format_hhmm
-from shared_ui_lib.drivers.profiles import get_display_profile, list_display_profiles
+from shared_pi_core.displays.factory import create_display
+from shared_pi_core.displays.profiles import get_display_profile, list_display_profiles
+from shared_pi_core.runtime.clock import FixedClock, SystemClock
+from shared_pi_core.runtime.formatting import format_hhmm
 
 import config
 from look_up.astro.sky import build_sky_report
-from look_up.clock import FixedClock, SystemClock
-from look_up.display_factory import create_display
 from look_up.ui.dashboard import render_sky_dashboard
 
 
@@ -98,7 +98,7 @@ def main():
     parser.add_argument(
         "--profile",
         default=config.DISPLAY_PROFILE,
-        help="Display profile from shared_ui_lib (%s)" % ", ".join(profile_keys),
+        help="Display profile from shared_pi_core (%s)" % ", ".join(profile_keys),
     )
     parser.add_argument("--width", type=int, default=None, help="Custom display width override")
     parser.add_argument("--height", type=int, default=None, help="Custom display height override")
@@ -199,32 +199,27 @@ def main():
             print("Saved %s" % save_path)
         return
 
-    # Bind interactive time-stepping hotkeys if Tk window is active
-    root = getattr(display, "_root", None)
-    if root is not None:
-        def _step(delta_sec):
-            clock.advance_seconds(delta_sec)
-            rep = render_into(display)
-            if args.text:
-                print("\n" + _format_summary(rep))
+    # Bind interactive time-stepping hotkeys using TkPreviewAdapter public hooks
+    def _step(delta_sec):
+        clock.advance_seconds(delta_sec)
+        rep = render_into(display)
+        if args.text:
+            print("\n" + _format_summary(rep))
 
-        def _reset_now():
-            _, now_local = SystemClock(tz_offset_hours=config.TZ_OFFSET_HOURS).now()
-            clock.set_local(now_local)
-            rep = render_into(display)
-            if args.text:
-                print("\n" + _format_summary(rep))
+    def _reset_now():
+        _, now_local = SystemClock(tz_offset_hours=config.TZ_OFFSET_HOURS).now()
+        clock.set_local(now_local)
+        rep = render_into(display)
+        if args.text:
+            print("\n" + _format_summary(rep))
 
-        root.bind("<Left>", lambda _e: _step(-86400))
-        root.bind("<Right>", lambda _e: _step(86400))
-        root.bind("<Down>", lambda _e: _step(-3600))
-        root.bind("<Up>", lambda _e: _step(3600))
-        root.bind("n", lambda _e: _reset_now())
-        root.bind("N", lambda _e: _reset_now())
-
-        status = getattr(display, "_status", None)
-        if status is not None:
-            status.set("Left/Right: +-1d | Up/Down: +-1h | N: Now | S: Save | Q: Quit")
+    display.bind_key("<Left>", lambda: _step(-86400))
+    display.bind_key("<Right>", lambda: _step(86400))
+    display.bind_key("<Down>", lambda: _step(-3600))
+    display.bind_key("<Up>", lambda: _step(3600))
+    display.bind_key("n", _reset_now)
+    display.bind_key("N", _reset_now)
+    display.set_status("Left/Right: +-1d | Up/Down: +-1h | N: Now | S: Save | Q: Quit")
 
     display.run_mainloop()
 

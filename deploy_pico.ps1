@@ -1,5 +1,5 @@
 param(
-    [string]$SharedLibPath = "C:\Users\txl50\OneDrive\code\Shared_UI_Lib\shared_ui_lib",
+    [string]$SharedLibPath = "C:\Users\txl50\OneDrive\code\shared_pi_core\shared_pi_core",
     [string]$Port = "",
     [switch]$SyncRtc
 )
@@ -20,20 +20,27 @@ function Invoke-Mp {
     }
 }
 
-Write-Host "Deploying Shared_UI_Lib MCU subset from $SharedLibPath ..."
+Write-Host "Deploying shared_pi_core offline MCU subset from $SharedLibPath ..."
 Invoke-Mp @("fs", "mkdir", ":/lib") 2>$null
-Invoke-Mp @("fs", "mkdir", ":/lib/shared_ui_lib") 2>$null
-Invoke-Mp @("fs", "mkdir", ":/lib/shared_ui_lib/drivers") 2>$null
+Invoke-Mp @("fs", "mkdir", ":/lib/shared_pi_core") 2>$null
+Invoke-Mp @("fs", "mkdir", ":/lib/shared_pi_core/boards") 2>$null
+Invoke-Mp @("fs", "mkdir", ":/lib/shared_pi_core/displays") 2>$null
+Invoke-Mp @("fs", "mkdir", ":/lib/shared_pi_core/runner") 2>$null
 
-Invoke-Mp @("fs", "cp", "$SharedLibPath\__init__.py", ":/lib/shared_ui_lib/")
-Invoke-Mp @("fs", "cp", "-r", "$SharedLibPath\core", ":/lib/shared_ui_lib/")
-Invoke-Mp @("fs", "cp", "-r", "$SharedLibPath\assets", ":/lib/shared_ui_lib/")
-Invoke-Mp @("fs", "cp", "$SharedLibPath\drivers\__init__.py", ":/lib/shared_ui_lib/drivers/")
-Invoke-Mp @("fs", "cp", "$SharedLibPath\drivers\base.py", ":/lib/shared_ui_lib/drivers/")
-Invoke-Mp @("fs", "cp", "$SharedLibPath\drivers\profiles.py", ":/lib/shared_ui_lib/drivers/")
-Invoke-Mp @("fs", "cp", "$SharedLibPath\drivers\epd_ssd16xx.py", ":/lib/shared_ui_lib/drivers/")
-Invoke-Mp @("fs", "cp", "$SharedLibPath\drivers\oled_ssd1306.py", ":/lib/shared_ui_lib/drivers/")
-Invoke-Mp @("fs", "cp", "$SharedLibPath\drivers\mpy_framebuf.py", ":/lib/shared_ui_lib/drivers/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\__init__.py", ":/lib/shared_pi_core/")
+Invoke-Mp @("fs", "cp", "-r", "$SharedLibPath\runtime", ":/lib/shared_pi_core/")
+Invoke-Mp @("fs", "cp", "-r", "$SharedLibPath\ui", ":/lib/shared_pi_core/")
+Invoke-Mp @("fs", "cp", "-r", "$SharedLibPath\assets", ":/lib/shared_pi_core/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\boards\__init__.py", ":/lib/shared_pi_core/boards/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\boards\mpy_bus.py", ":/lib/shared_pi_core/boards/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\displays\__init__.py", ":/lib/shared_pi_core/displays/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\displays\base.py", ":/lib/shared_pi_core/displays/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\displays\profiles.py", ":/lib/shared_pi_core/displays/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\displays\epd_ssd16xx.py", ":/lib/shared_pi_core/displays/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\displays\oled_ssd1306.py", ":/lib/shared_pi_core/displays/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\displays\factory.py", ":/lib/shared_pi_core/displays/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\runner\__init__.py", ":/lib/shared_pi_core/runner/")
+Invoke-Mp @("fs", "cp", "$SharedLibPath\runner\loop.py", ":/lib/shared_pi_core/runner/")
 
 Write-Host "Deploying Look_Up app ..."
 Invoke-Mp @("fs", "cp", "config.py", ":/")

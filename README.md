@@ -2,7 +2,7 @@
 
 A self-contained Python / MicroPython astronomical dashboard for **Hong Kong** (`22.3193° N, 114.1694° E`, `HKT / UTC+8`) designed for a **Raspberry Pi Pico 2** with a **Waveshare 4.2" B&W e-Paper** display (`400×300`, easily switched to other profiles or drivers), with a live **Windows desktop preview**.
 
-All calculations run locally with zero internet access, zero API calls, and zero external math libraries. Display drivers, framebuffers, layout helpers, bitmap fonts, palettes, and schedulers are reused from [`shared_ui_lib`](https://github.com/thomaslindsay86/Shared_UI_Lib).
+All calculations run locally with zero internet access, zero API calls, and zero external math libraries. Clocks, display drivers, framebuffers, layout helpers, bitmap fonts, widgets, palettes, and the refresh loop are reused from [`shared_pi_core`](https://github.com/thomaslindsay86/shared_pi_core) (using **only** its offline modules — `net/` is never imported or deployed).
 
 ## Features
 - **Moon Phase (Northern Hemisphere / Hong Kong orientation):** Accurate terminator disc, phase name, illumination %, lunar age, altitude/compass direction, and days to Full/New Moon.
@@ -13,12 +13,12 @@ All calculations run locally with zero internet access, zero API calls, and zero
 - **Heliocentric Solar System Chart:** Top-down North Ecliptic Pole (CCW) chart showing all 8 planets at exact heliocentric longitudes, with distinct Earth and Saturn markers and collision-avoiding labels.
 - **Sunrise / Sunset & Twilight:** Local HK sunrise, sunset, civil twilight, and astronomical twilight.
 - **32-bit Float Safe:** All time/sidereal/lunar calculations avoid full Julian Dates so MicroPython on RP2350 retains crisp precision.
-- **Responsive Multi-Display UI:** Adapts automatically across all `shared_ui_lib` profiles (`4in2`, `4in26`, `3in7`, `3in7-land`, `2in9`, `2in9-land`) or custom dimensions.
+- **Responsive Multi-Display UI:** Adapts automatically across all `shared_pi_core` profiles (`4in2`, `4in26`, `3in7`, `3in7-land`, `2in9`, `2in9-land`) or custom dimensions.
 
 ## Windows Preview
-Make sure `shared_ui_lib` is installed editable:
+Make sure `shared_pi_core` is installed editable:
 ```powershell
-py -m pip install -e C:\Users\txl50\OneDrive\code\Shared_UI_Lib
+py -m pip install -e C:\Users\txl50\OneDrive\code\shared_pi_core
 ```
 
 Run the live interactive preview (defaults to Waveshare `4in2` 400×300 at 2× zoom):
@@ -63,14 +63,15 @@ Or specify a serial port:
 ```powershell
 .\deploy_pico.ps1 -Port COM5 -SyncRtc
 ```
+*(Copies only the offline subset of `shared_pi_core` into `:/lib/shared_pi_core/` — skips `net/`, desktop previews, and Linux drivers.)*
 
 ### Offline Timekeeping Options
 1. **Built-in Pico 2 RTC** (default): Run `mpremote rtc --set` when deploying (or pass `-SyncRtc`). While powered, the Pico keeps local time offline. If uninitialized (`year < 2024`), `FALLBACK_LOCAL_DATETIME` in `config.py` is used.
 2. **Optional DS3231 I2C RTC Module**: Set `RTC_SOURCE = "ds3231"` in `config.py` and wire `SCL`/`SDA` (`GP1`/`GP0` by default). Set `RTC_IS_LOCAL = False` if your DS3231 stores UTC.
 
 ## Adding New Displays
-- **Another SSD16xx e-Paper size:** Change `DISPLAY_PROFILE` in `config.py`, or register a custom profile via `shared_ui_lib.drivers.profiles.register_display_profile(name, profile_dict)`.
-- **A new display controller/driver (tri-color e-Paper, LCD, OLED):** Register a factory via `look_up.display_factory.register_display_factory(name, fn)` returning any `shared_ui_lib.drivers.base.DisplayAdapter`.
+- **Another SSD16xx e-Paper size:** Change `DISPLAY_PROFILE` in `config.py`, or register a custom profile via `shared_pi_core.displays.profiles.register_display_profile(name, profile_dict)`.
+- **A new display controller/driver (tri-color e-Paper, LCD, OLED):** Register a factory via `shared_pi_core.displays.factory.register_display_factory(name, fn)` returning any `shared_pi_core.displays.base.DisplayAdapter`.
 
 ## Tests
 ```powershell

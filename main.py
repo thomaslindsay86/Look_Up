@@ -1,9 +1,10 @@
 """Raspberry Pi Pico 2 (MicroPython) entrypoint for Look_Up."""
 
+from shared_pi_core.displays.factory import create_display
+from shared_pi_core.runtime.clock import make_clock_from_config
+
 import config
 from look_up.app import AstroApp
-from look_up.clock import make_clock_from_config
-from look_up.display_factory import create_display
 
 
 def main():

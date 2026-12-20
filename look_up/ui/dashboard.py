@@ -1,9 +1,10 @@
 """Responsive sky dashboard renderer adapting to any DisplayAdapter size."""
 
-from shared_ui_lib.assets.font_5x7 import FONT_5X7
-from shared_ui_lib.core.formatting import format_hhmm
-from shared_ui_lib.core.layout import Rect, fit_scale, split_columns, split_rows, truncate_text
-from shared_ui_lib.core.palette import BG, FG
+from shared_pi_core.assets.font_5x7 import FONT_5X7
+from shared_pi_core.runtime.formatting import format_hhmm
+from shared_pi_core.ui.layout import Rect, fit_scale, split_columns, split_rows, truncate_text
+from shared_pi_core.ui.palette import BG, FG
+from shared_pi_core.ui.widgets import draw_footer_bar
 
 from look_up.ui.helio_chart import draw_heliocentric_chart
 from look_up.ui.moon_widget import draw_moon_panel
@@ -64,16 +65,7 @@ def _draw_footer(display, rect, report):
     text = "HK %s | %s | %s | *BIN/TEL" % (coord, sun_span, mode_txt)
     if FONT_5X7.measure(text, scale=1) > rect.w - 8:
         text = "%s | %s | %s" % (sun_span, mode_txt, coord)
-    t_fit = truncate_text(text, rect.w - 8, lambda t: FONT_5X7.measure(t, scale=1))
-    tw = FONT_5X7.measure(t_fit, scale=1)
-    display.draw_text(
-        t_fit,
-        rect.x + max(4, (rect.w - tw) // 2),
-        rect.y + (rect.h - 7) // 2,
-        font=FONT_5X7,
-        color=FG,
-        scale=1,
-    )
+    draw_footer_bar(display, rect, text, font=FONT_5X7, fg=FG, align="center", divider=False, pad_x=4, scale=1)
 
 
 def render_sky_dashboard(display, report):

@@ -1,13 +1,18 @@
-"""Application controller coordinating clock, sky report, and display refresh."""
+"""Application controller coordinating clock, sky report, and shared_pi_core AppRunner."""
 
-from shared_ui_lib.core.scheduler import DirtyTracker, IntervalTimer, sleep_ms
+from shared_pi_core.runner.loop import AppRunner
 
 from look_up.astro.sky import build_sky_report
 from look_up.ui.dashboard import render_sky_dashboard
 
 
+def _minute_key(report):
+    lt = report["local_tuple"]
+    return (lt[0], lt[1], lt[2], lt[3], lt[4])
+
+
 class AstroApp:
-    """Periodic offline astronomical dashboard controller."""
+    """Periodic offline astronomical dashboard controller powered by AppRunner."""
 
     def __init__(
         self,
@@ -28,9 +33,18 @@ class AstroApp:
         self.location_name = str(location_name)
         self.tz_label = str(tz_label)
         self.refresh_interval_ms = int(refresh_interval_ms)
-        self._timer = IntervalTimer(self.refresh_interval_ms, run_immediately=True)
-        self._dirty = DirtyTracker()
-        self.last_report = None
+        self._runner = AppRunner(
+            display=display,
+            fetch_fn=self.compute_report,
+            render_fn=render_sky_dashboard,
+            refresh_ms=self.refresh_interval_ms,
+            dirty_key_fn=_minute_key,
+            partial_updates=display.is_epaper,
+        )
+
+    @property
+    def last_report(self):
+        return self._runner.last_state
 
     def compute_report(self):
         """Fetch current offline time and build a fresh Hong Kong sky report."""
@@ -47,36 +61,10 @@ class AstroApp:
 
     def update(self, force=False, partial=False):
         """Recompute and redraw if the minute changed (or force=True)."""
-        report = self.compute_report()
-        lt = report["local_tuple"]
-        minute_key = (lt[0], lt[1], lt[2], lt[3], lt[4])
-        changed = self._dirty.changed("local_minute", minute_key)
-        if not force and not changed and self.last_report is not None:
-            return self.last_report
-
-        render_sky_dashboard(self.display, report)
-        self.display.show(partial=partial)
-        self._dirty.clear()
-        self._timer.mark()
-        self.last_report = report
-        return report
+        self._runner.partial_updates = bool(partial) and self.display.is_epaper
+        return self._runner.step(force=force)
 
     def run_forever(self):
         """Continuously update the display on the configured refresh schedule."""
-        try:
-            first = True
-            while True:
-                if self._timer.is_due():
-                    # Full refresh on first draw, partial afterward (SSD16xxAdapter auto-promotes)
-                    self.update(force=first, partial=(not first and self.display.is_epaper))
-                    first = False
-                wait_ms = self._timer.remaining_ms()
-                if wait_ms <= 0:
-                    wait_ms = 1000
-                elif wait_ms > 5000:
-                    wait_ms = 5000
-                sleep_ms(wait_ms)
-        except KeyboardInterrupt:
-            pass
-        finally:
-            self.display.close()
+        self._runner.partial_updates = self.display.is_epaper
+        self._runner.run_forever()

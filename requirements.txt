@@ -1,0 +1,1 @@
+shared-pi-core @ git+https://github.com/thomaslindsay86/shared_pi_core.git@v0.1.0

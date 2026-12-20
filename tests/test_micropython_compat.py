@@ -11,8 +11,6 @@ MCU_FILES = (
     "main.py",
     "look_up/__init__.py",
     "look_up/app.py",
-    "look_up/clock.py",
-    "look_up/display_factory.py",
     "look_up/astro/__init__.py",
     "look_up/astro/time_math.py",
     "look_up/astro/coords.py",
@@ -42,6 +40,7 @@ FORBIDDEN_MCU_IMPORTS = frozenset(
         "requests",
         "RPi",
         "spidev",
+        "shared_ui_lib",
         "threading",
         "tkinter",
         "typing",
@@ -62,6 +61,8 @@ class TestMicroPythonCompatibility(unittest.TestCase):
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
+                        if alias.name.startswith("shared_pi_core.net"):
+                            violations.append("%s:%d: import %s" % (rel, node.lineno, alias.name))
                         top = alias.name.split(".", 1)[0]
                         if top in FORBIDDEN_MCU_IMPORTS:
                             violations.append("%s:%d: import %s" % (rel, node.lineno, alias.name))
@@ -69,6 +70,8 @@ class TestMicroPythonCompatibility(unittest.TestCase):
                     if node.module == "__future__":
                         violations.append("%s:%d: from __future__ import" % (rel, node.lineno))
                     elif node.module:
+                        if node.module.startswith("shared_pi_core.net"):
+                            violations.append("%s:%d: from %s" % (rel, node.lineno, node.module))
                         top = node.module.split(".", 1)[0]
                         if top in FORBIDDEN_MCU_IMPORTS:
                             violations.append("%s:%d: from %s" % (rel, node.lineno, node.module))
